@@ -1,0 +1,278 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RdpDesktop.ViewModels"
+        xmlns:controls="using:RdpDesktop.Controls"
+        x:Class="RdpDesktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="远程桌面"
+        Icon="avares://RdpDesktop/Assets/app.ico"
+        Width="1280" Height="820"
+        WindowStartupLocation="CenterScreen"
+        KeyDown="OnWindowKeyDown"
+        GotFocus="OnWindowGotFocus"
+        Activated="OnWindowActivated"
+        Deactivated="OnWindowDeactivated"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="40"
+        ExtendClientAreaChromeHints="PreferSystemChrome">
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Window.Styles>
+        <!-- 左侧栏折叠把手 -->
+        <Style Selector="Button.rail">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#646C7E" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style Selector="Button.rail:pointerover">
+            <Setter Property="Background" Value="#1AFFFFFF" />
+            <Setter Property="Foreground" Value="#E8EAF0" />
+        </Style>
+        <Style Selector="Button.rail:pressed">
+            <Setter Property="Background" Value="#26FFFFFF" />
+        </Style>
+
+        <!-- 搜索框：胶囊形，聚焦亮起品牌色 -->
+        <Style Selector="TextBox.search">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="#13151B" />
+            <Setter Property="BorderBrush" Value="#262A33" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="TextBox.search:focus-within">
+            <Setter Property="Background" Value="#161922" />
+            <Setter Property="BorderBrush" Value="#4F8CFF" />
+        </Style>
+
+        <!-- 连接列表条目（悬停/选中态由 App 里的 ListBoxItem ControlTheme 统一控制） -->
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- 会话标签：中性底 + 激活态品牌渐变 -->
+        <Style Selector="Border.tab">
+            <Setter Property="Background" Value="#161920" />
+            <Setter Property="BorderBrush" Value="#262A33" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.tab.active">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#4F8CFF" Offset="0" />
+                    <GradientStop Color="#6366F1" Offset="1" />
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+        <Style Selector="Border.tab Button.flat">
+            <Setter Property="Foreground" Value="#8A93A6" />
+        </Style>
+        <Style Selector="Border.tab.active Button.flat">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <!-- 平铺开关 -->
+        <Style Selector="ToggleButton">
+            <Setter Property="Background" Value="#1A1D25" />
+            <Setter Property="BorderBrush" Value="#2A2E38" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#E8EAF0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="ToggleButton:pointerover">
+            <Setter Property="Background" Value="#232731" />
+        </Style>
+        <Style Selector="ToggleButton:checked">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#4F8CFF" Offset="0" />
+                    <GradientStop Color="#6366F1" Offset="1" />
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+    </Window.Styles>
+
+    <Grid x:Name="PART_Root" RowDefinitions="40,*">
+
+        <!-- ============ 自定义标题栏（系统按钮保留：最小化/最大化/关闭） ============ -->
+        <Border x:Name="PART_TitleBar" Grid.Row="0" BorderBrush="#171B23" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="14,0" VerticalAlignment="Center">
+                <TextBlock Text="远程桌面" FontSize="13" FontWeight="SemiBold" Foreground="#E8EAF0" />
+                <TextBlock Text="RDP 远程管理" FontSize="11" Foreground="#4A5163" VerticalAlignment="Center" />
+                <!-- 版本号徽标（值由构造函数从程序集版本写入） -->
+                <Border Background="#1A1D25" CornerRadius="4" Padding="7,2" VerticalAlignment="Center">
+                    <TextBlock x:Name="VersionText" FontSize="10" Foreground="#7A8296" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ 主体：左侧列表 | 折叠把手 | 右侧内容 ============ -->
+        <Grid x:Name="PART_Body" Grid.Row="1" ColumnDefinitions="Auto,26,*">
+
+        <!-- ============ 左侧：连接列表（可折叠） ============ -->
+        <DockPanel Grid.Column="0" Margin="8,8,0,8" IsVisible="{Binding SidebarVisible}">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+                <Button Content="新增" Click="OnAddClick" Classes="ghost" ToolTip.Tip="Ctrl+N" />
+                <Button Content="编辑" Click="OnEditClick" Classes="ghost" IsEnabled="{Binding HasSelectedConnection}" />
+                <Button Content="删除" Click="OnDeleteClick" Classes="ghost" IsEnabled="{Binding HasSelectedConnection}"
+                        ToolTip.Tip="Delete" />
+                <Button Content="连接" Click="OnConnectClick" Classes="primary" IsEnabled="{Binding HasSelectedConnection}"
+                        HorizontalAlignment="Right" Padding="16,6" ToolTip.Tip="Enter / 双击" />
+            </StackPanel>
+
+            <TextBox x:Name="SearchBox"
+                     Classes="search"
+                     DockPanel.Dock="Top"
+                     Text="{Binding SearchText}"
+                     Watermark="搜索连接（名称 / 主机 / 用户名）"
+                     Margin="0,0,0,8"
+                     ToolTip.Tip="Ctrl+F" />
+
+            <Border Background="#13151B" BorderBrush="#262A33" BorderThickness="1" CornerRadius="10" Padding="0,4">
+                <Panel>
+                    <TextBlock Text="没有匹配的连接" Opacity="0.4"
+                               IsVisible="{Binding NoMatch}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <ListBox x:Name="ConnectionList"
+                             ItemsSource="{Binding VisibleConnections}"
+                             SelectedItem="{Binding SelectedConnection}"
+                             Background="Transparent"
+                             DoubleTapped="OnConnectionDoubleTapped"
+                             ContextRequested="OnListContextRequested">
+                        <ListBox.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuItem Header="连接" Click="OnCtxConnect" />
+                                <MenuItem Header="编辑…" Click="OnCtxEdit" />
+                                <MenuItem Header="上移" Click="OnCtxMoveUp" />
+                                <MenuItem Header="下移" Click="OnCtxMoveDown" />
+                                <MenuItem Header="删除" Click="OnCtxDelete" />
+                            </MenuFlyout>
+                        </ListBox.ContextFlyout>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="3,40,*" Margin="6,6">
+                                    <!-- 选中态：左侧品牌渐变亮条 -->
+                                    <Border Grid.Column="0" Width="3" CornerRadius="2" Margin="2,8"
+                                            VerticalAlignment="Stretch"
+                                            IsVisible="{Binding $parent[ListBoxItem].IsSelected}">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                                <GradientStop Color="#4F8CFF" Offset="0" />
+                                                <GradientStop Color="#6366F1" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <!-- 图标磁贴 -->
+                                    <Border Grid.Column="1" Width="32" Height="32" CornerRadius="8"
+                                            Background="#14FFFFFF" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Icon}" FontSize="16"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center" Margin="10,0,0,0">
+                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="#E8EAF0" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding HostDisplay}" FontSize="11"
+                                                   Foreground="#8A93A6" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Panel>
+            </Border>
+        </DockPanel>
+
+        <!-- ============ 折叠把手：隐藏/显示左侧列表 ============ -->
+        <Border x:Name="PART_Rail" Grid.Column="1" Background="Transparent">
+            <Button Classes="rail"
+                    Click="OnToggleSidebarClick"
+                    Content="{Binding SidebarToggleGlyph}"
+                    VerticalAlignment="Center" HorizontalAlignment="Center"
+                    ToolTip.Tip="隐藏 / 显示连接列表" />
+        </Border>
+
+        <!-- ============ 右侧：标签条 + 会话区 ============ -->
+        <Grid x:Name="PART_Content" Grid.Column="2" RowDefinitions="42,*" Margin="0,8,8,8">
+
+            <!-- 标签条 -->
+            <DockPanel x:Name="PART_Tabs" Grid.Row="0">
+                <ToggleButton DockPanel.Dock="Right" Content="平铺"
+                              IsChecked="{Binding IsTiled}"
+                              MinWidth="64" Margin="8,0,0,0"
+                              ToolTip.Tip="把所有会话同时平铺显示" />
+                <Button DockPanel.Dock="Right" Content="全屏" Classes="ghost"
+                        Margin="8,0,0,0"
+                        IsEnabled="{Binding HasActiveSession}"
+                        Click="OnFullscreenClick"
+                        ToolTip.Tip="全屏显示会话（F11 退出/进入）" />
+                <Button DockPanel.Dock="Right" Content="Ctrl+Alt+Del" Classes="ghost"
+                        IsEnabled="{Binding HasActiveSession}"
+                        Click="OnCadClick"
+                        ToolTip.Tip="向远程桌面发送 Ctrl+Alt+Del" />
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="TabStrip" ItemsSource="{Binding Sessions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="tab"
+                                        Classes.active="{Binding IsActive}"
+                                        CornerRadius="8" Margin="0,5,5,5" Padding="4,0"
+                                        Tag="{Binding}"
+                                        PointerPressed="OnTabPointerPressed">
+                                    <Border.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuItem Header="关闭" Click="OnTabCtxClose" Tag="{Binding}" />
+                                            <MenuItem Header="关闭其他" Click="OnTabCtxCloseOthers" Tag="{Binding}" />
+                                        </MenuFlyout>
+                                    </Border.ContextFlyout>
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <Button Classes="flat" Padding="8,5"
+                                                Tag="{Binding}"
+                                                Click="OnTabClick"
+                                                Content="{Binding Title}" />
+                                        <Button Classes="flat" Padding="5,5"
+                                                Tag="{Binding}"
+                                                Click="OnTabCloseClick"
+                                                Content="✕" FontSize="11" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- 会话区 -->
+            <Grid x:Name="PART_SessionArea" Grid.Row="1">
+                <TextBlock x:Name="EmptyHint"
+                           Text="从左侧选择连接，双击或点击“连接”开始远程会话"
+                           Foreground="#5C6475" FontSize="14"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <controls:SessionLayoutPanel x:Name="SessionsHost" Tiled="{Binding IsTiled, Mode=TwoWay}" />
+                <!-- 全屏时的退出入口（焦点在远程画面里时只有 F11 全局热键能退出，给鼠标也留个出口） -->
+                <Button x:Name="ExitFullscreenBtn" Content="退出全屏（F11）"
+                        IsVisible="False"
+                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Margin="16" Opacity="0.88"
+                        Click="OnFullscreenClick"
+                        ToolTip.Tip="退出全屏显示" />
+            </Grid>
+        </Grid>
+        </Grid>
+    </Grid>
+</Window>

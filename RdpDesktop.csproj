@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>RdpDesktop</RootNamespace>
+    <AssemblyName>RdpDesktop</AssemblyName>
+    <!-- 版本号：每次发布前更新（installer.iss 的 MyAppVersion 需同步），标题栏自动展示 -->
+    <Version>1.2.0</Version>
+    <ApplicationTitle>远程桌面</ApplicationTitle>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <PublishAot>False</PublishAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- tlbimp 从 C:\Windows\System32\mstscax.dll 生成的类型库互操作程序集（无任何 WinForms 依赖） -->
+    <Reference Include="Interop.MSTSCLib">
+      <HintPath>lib\Interop.MSTSCLib.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

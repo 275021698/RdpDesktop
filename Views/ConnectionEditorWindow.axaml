@@ -1,0 +1,103 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RdpDesktop.Views.ConnectionEditorWindow"
+        Title="连接设置"
+        Icon="avares://RdpDesktop/Assets/app.ico"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        Background="#1E1E1E"
+        WindowStartupLocation="CenterOwner"
+        SystemDecorations="Full"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="36"
+        ExtendClientAreaChromeHints="NoChrome">
+    <Window.Styles>
+        <!-- 标题栏关闭按钮：无最小化/最大化，仅此关闭；悬停系统红 -->
+        <Style Selector="Button.titleClose">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Foreground" Value="#8A93A6" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.titleClose:pointerover">
+            <Setter Property="Background" Value="#E81123" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.titleClose:pressed">
+            <Setter Property="Background" Value="#B20F1C" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="36,*">
+
+        <!-- 自定义标题栏：深色融入界面，仅保留关闭 -->
+        <Border Grid.Row="0" BorderBrush="#2A2E38" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="连接设置" FontSize="13" FontWeight="SemiBold"
+                           Foreground="#E8EAF0" Margin="14,0" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Classes="titleClose" Content="✕"
+                        Click="OnTitleCloseClick" ToolTip.Tip="关闭" />
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="1" Margin="18" Spacing="10">
+
+        <StackPanel Spacing="6">
+            <TextBlock Text="图标" Opacity="0.7" FontSize="12" />
+            <ItemsControl x:Name="IconList">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="名称" Opacity="0.7" FontSize="12" />
+            <TextBox x:Name="NameBox" Watermark="例如：开发服务器" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,110" ColumnSpacing="8">
+            <StackPanel Spacing="4">
+                <TextBlock Text="IP / 主机名" Opacity="0.7" FontSize="12" />
+                <TextBox x:Name="HostBox" Watermark="192.168.1.10" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="端口" Opacity="0.7" FontSize="12" />
+                <TextBox x:Name="PortBox" Watermark="3389" Text="3389" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="用户名" Opacity="0.7" FontSize="12" />
+            <TextBox x:Name="UsernameBox" />
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="密码" Opacity="0.7" FontSize="12" />
+            <TextBox x:Name="PasswordBox" />
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="备注" Opacity="0.7" FontSize="12" />
+            <TextBox x:Name="NoteBox" AcceptsReturn="True" TextWrapping="Wrap"
+                     Height="64" MaxLength="500" />
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorText" Foreground="#E05252" FontSize="12" IsVisible="False" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="取消" Click="OnCancelClick" MinWidth="76" />
+            <Button Content="确定" Click="OnOkClick" MinWidth="76" Classes="primary" />
+        </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

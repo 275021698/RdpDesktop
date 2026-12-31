@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RdpDesktop.ViewModels"
+             xmlns:controls="using:RdpDesktop.Controls"
+             x:Class="RdpDesktop.Controls.RdpSessionView"
+             x:DataType="vm:SessionViewModel"
+             IsVisible="{Binding IsVisible}">
+    <UserControl.Styles>
+        <Style Selector="Border#statusDot">
+            <Setter Property="Background" Value="#E05252" />
+        </Style>
+        <Style Selector="Border#statusDot.connected">
+            <Setter Property="Background" Value="#3FB950" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel Background="#101010">
+        <!-- 底部状态条 -->
+        <Border DockPanel.Dock="Bottom"
+                Background="#1B1B1B"
+                Padding="10,4"
+                BorderBrush="#2D2D2D"
+                BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Border x:Name="statusDot" Width="9" Height="9" CornerRadius="4.5"
+                        VerticalAlignment="Center"
+                        Classes.connected="{Binding IsConnected}" />
+                <TextBlock Text="{Binding StatusText}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Opacity="0.85" />
+                <TextBlock Text="{Binding Target}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Opacity="0.5" />
+            </StackPanel>
+        </Border>
+
+        <!-- RDP ActiveX 会话画面（原生句柄，由 NativeControlHost 承载） -->
+        <controls:RdpComHost Session="{Binding Session}" />
+    </DockPanel>
+</UserControl>

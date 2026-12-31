@@ -1,0 +1,162 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RdpDesktop.App"
+             RequestedThemeVariant="Dark">
+    <Application.Styles>
+        <FluentTheme />
+
+        <!-- 高级感深色基调：冷黑底 + 蓝紫渐变点缀 -->
+        <Style Selector="Window">
+            <Setter Property="Background" Value="#0E0F13" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+    </Application.Styles>
+
+    <!--
+      自带 Button 主题：Fluent 原主题在 :pointerover/:disabled 状态下通过
+      "/template/ ContentPresenter" 样式直接盖掉模板内背景，应用级 Style 无法竞争。
+      这里整体替换成自己的主题，所有状态都只改 Button 自身属性，
+      再经 TemplateBinding 同步到 ContentPresenter，从而完全可控。
+    -->
+    <Application.Resources>
+        <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+            <Setter Property="Background" Value="#1A1D25" />
+            <Setter Property="Foreground" Value="#E8EAF0" />
+            <Setter Property="BorderBrush" Value="#2A2E38" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="RecognizesAccessKey" Value="True" />
+            </Style>
+
+            <!-- 默认状态（无 class 的按钮，如“取消”） -->
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="#232731" />
+            </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="Background" Value="#2B3040" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Foreground" Value="#5A6172" />
+            </Style>
+
+            <!-- 主按钮（连接 / 确定）：蓝→靛渐变 -->
+            <Style Selector="^.primary">
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="Background">
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#4F8CFF" Offset="0" />
+                        <GradientStop Color="#6366F1" Offset="1" />
+                    </LinearGradientBrush>
+                </Setter>
+            </Style>
+            <Style Selector="^.primary:pointerover">
+                <Setter Property="Background">
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#629AFF" Offset="0" />
+                        <GradientStop Color="#7677FF" Offset="1" />
+                    </LinearGradientBrush>
+                </Setter>
+            </Style>
+            <Style Selector="^.primary:pressed">
+                <Setter Property="Background">
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#3B6FE0" Offset="0" />
+                        <GradientStop Color="#4F46E5" Offset="1" />
+                    </LinearGradientBrush>
+                </Setter>
+            </Style>
+            <Style Selector="^.primary:disabled">
+                <Setter Property="Background" Value="#2A2E38" />
+                <Setter Property="Foreground" Value="#6B7280" />
+            </Style>
+
+            <!-- 次级按钮（工具栏：新增/编辑/删除） -->
+            <Style Selector="^.ghost:pointerover">
+                <Setter Property="Background" Value="#232731" />
+            </Style>
+            <Style Selector="^.ghost:pressed">
+                <Setter Property="Background" Value="#2B3040" />
+            </Style>
+            <Style Selector="^.ghost:disabled">
+                <Setter Property="Foreground" Value="#5A6172" />
+                <Setter Property="BorderBrush" Value="#22252D" />
+            </Style>
+
+            <!-- 纯文本按钮（标签页标题 / 关闭） -->
+            <Style Selector="^.flat">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="8,5" />
+            </Style>
+            <Style Selector="^.flat:pointerover">
+                <Setter Property="Background" Value="#1AFFFFFF" />
+            </Style>
+            <Style Selector="^.flat:pressed">
+                <Setter Property="Background" Value="#26FFFFFF" />
+            </Style>
+        </ControlTheme>
+
+        <!--
+          ListBoxItem 同理：Fluent 主题在 :selected/:pointerover 下直接改模板内
+          Border 背景，应用级 Style 争不过。整体替换，状态只改控件属性再
+          TemplateBinding 到模板，样式完全可控。
+        -->
+        <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#E8EAF0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Margin" Value="2,2" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter x:Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="#121A2C" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter Property="Background" Value="#1B2437" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.55" />
+            </Style>
+        </ControlTheme>
+    </Application.Resources>
+</Application>
